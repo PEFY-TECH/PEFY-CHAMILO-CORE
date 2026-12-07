@@ -1,0 +1,41 @@
+name: PEFY isolated dependency upgrade qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/pefy-upgrade-qualification.yml'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: bcmath, ctype, curl, dom, exif, fileinfo, gd, iconv, intl, ldap, mbstring, pdo_mysql, pdo_pgsql, soap, sodium, xml, xmlreader, zip, gmp
+          tools: composer:v2
+          coverage: none
+      - name: Resolve patched dependencies in disposable workspace
+        run: |
+          composer config platform.php "$(php -r 'echo PHP_VERSION;')"
+          composer update --with-all-dependencies --no-install --no-scripts --no-interaction --prefer-dist
+      - name: Preserve candidate lock and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-php-${{ matrix.php }}
+          path: |
+            composer.json
+            composer.lock
+      - name: Reject known vulnerable dependencies
+        run: composer audit --locked --no-interaction
+      - name: Install and check real platform
+        run: |
+          composer install --no-interaction --prefer-dist --no-scripts
+          composer check-platform-reqs
