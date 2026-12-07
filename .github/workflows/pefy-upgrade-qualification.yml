@@ -22,6 +22,9 @@ jobs:
           extensions: bcmath, ctype, curl, dom, exif, fileinfo, gd, iconv, intl, ldap, mbstring, pdo_mysql, pdo_pgsql, soap, sodium, xml, xmlreader, zip, gmp
           tools: composer:v2
           coverage: none
+      - name: Qualify modern spreadsheet API on PHP 8.5
+        if: matrix.php == '8.5'
+        run: composer require 'phpoffice/phpspreadsheet:^5.0' --no-update --no-interaction --no-scripts
       - name: Resolve patched dependencies in disposable workspace
         run: |
           composer config platform.php "$(php -r 'echo PHP_VERSION;')"
@@ -39,3 +42,5 @@ jobs:
         run: |
           composer install --no-interaction --prefer-dist --no-scripts
           composer check-platform-reqs
+      - name: Spreadsheet round-trip smoke test
+        run: php tests/scripts/pefy-spreadsheet-smoke.php
