@@ -390,7 +390,13 @@ final readonly class SurveyAnswerProcessor implements ProcessorInterface
                 if (!\is_array($value) || \count($value) !== \count($optionIds)) {
                     throw new BadRequestHttpException('Please rank all personality options.');
                 }
-                $rankedIds = array_map('intval', array_values($value));
+                $rankedIds = [];
+                foreach ($value as $optionId) {
+                    if (!\is_int($optionId) && (!\is_string($optionId) || !ctype_digit($optionId))) {
+                        throw new BadRequestHttpException('Ranking options must be integer identifiers.');
+                    }
+                    $rankedIds[] = (int) $optionId;
+                }
                 if (\count(array_unique($rankedIds)) !== \count($optionIds)) {
                     throw new BadRequestHttpException('Each personality ranking option must appear once.');
                 }
@@ -433,6 +439,9 @@ final readonly class SurveyAnswerProcessor implements ProcessorInterface
         if ('personality_order' === $type) {
             $count = \count($value);
             foreach (array_values($value) as $rank => $optionId) {
+                if (!\is_int($optionId) && (!\is_string($optionId) || !ctype_digit($optionId))) {
+                    throw new BadRequestHttpException('Ranking options must be integer identifiers.');
+                }
                 $this->persistAnswer($operation, $survey, $question, $answerUserKey, (string) (int) $optionId, $count - $rank, $request);
             }
         }
