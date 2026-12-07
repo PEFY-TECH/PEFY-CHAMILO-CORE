@@ -1,0 +1,29 @@
+name: PEFY loading experience regression
+on:
+  push:
+    paths:
+      - 'assets/vue/utils/loadingExperience.js'
+      - 'assets/vue/components/Loading.vue'
+      - 'assets/vue/App.vue'
+      - 'tests/scripts/loading-experience.test.cjs'
+      - '.github/workflows/pefy-loading-experience.yml'
+  pull_request:
+    paths:
+      - 'assets/vue/utils/loadingExperience.js'
+      - 'assets/vue/components/Loading.vue'
+      - 'assets/vue/App.vue'
+      - 'tests/scripts/loading-experience.test.cjs'
+      - '.github/workflows/pefy-loading-experience.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  loading-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/scripts/loading-experience.test.cjs
